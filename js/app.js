@@ -424,21 +424,11 @@
     return lines;
   }
 
-  async function downloadNoteAsImage() {
+  function downloadNoteAsImage() {
     if (!saveNoteBtn) return;
 
     const noteText = NOTES[assignedNoteIndex];
     if (!noteText) return;
-
-    if (saveNoteLabel) saveNoteLabel.textContent = 'Preparando imagen...';
-
-    try {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-    } catch (_) {
-      // Continuar con fuentes disponibles
-    }
 
     const width = 1080;
     const height = 1350;
@@ -557,28 +547,14 @@
     ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Un pequeño detalle, un gran mensaje  ·  10 de diciembre de 2026', width / 2, 1132);
 
-    // Descargar PNG
-    const triggerDownload = function (href) {
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = 'mi-notita-10-diciembre.png';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    };
-
-    if (canvas.toBlob) {
-      canvas.toBlob(function (blob) {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        triggerDownload(url);
-        window.setTimeout(function () {
-          URL.revokeObjectURL(url);
-        }, 4000);
-      }, 'image/png');
-    } else {
-      triggerDownload(canvas.toDataURL('image/png'));
-    }
+    // Descargar PNG de forma síncrona dentro del clic (compatible con iOS y Android)
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = 'mi-notita-10-diciembre.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
     saveNoteBtn.classList.add('is-saved');
     if (saveNoteLabel) saveNoteLabel.textContent = '¡Notita guardada!';
