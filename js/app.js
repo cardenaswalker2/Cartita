@@ -52,6 +52,8 @@
   const noteSparkles = document.getElementById('noteSparkles');
   const noteRevealed = document.getElementById('noteRevealed');
   const noteMessage = document.getElementById('noteMessage');
+  const saveNoteBtn = document.getElementById('saveNoteBtn');
+  const saveNoteLabel = document.getElementById('saveNoteLabel');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -386,7 +388,212 @@
   }
 
   /* ========================================================================
-     9. INICIALIZACIÓN
+     9. GUARDAR NOTITA COMO IMAGEN BONITA (1080x1350)
+     ======================================================================== */
+  function drawRoundedRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = text.split(' ');
+    const lines = [];
+    let currentLine = '';
+
+    for (let i = 0; i < words.length; i++) {
+      const testLine = currentLine ? currentLine + ' ' + words[i] : words[i];
+      if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = words[i];
+      } else {
+        currentLine = testLine;
+      }
+    }
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+    return lines;
+  }
+
+  async function downloadNoteAsImage() {
+    if (!saveNoteBtn) return;
+
+    const noteText = NOTES[assignedNoteIndex];
+    if (!noteText) return;
+
+    if (saveNoteLabel) saveNoteLabel.textContent = 'Preparando imagen...';
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch (_) {
+      // Continuar con fuentes disponibles
+    }
+
+    const width = 1080;
+    const height = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Fondo marfil cálido con gradiente suave
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, '#FAF7F2');
+    bgGrad.addColorStop(0.55, '#F5EFE5');
+    bgGrad.addColorStop(1, '#EFE5D6');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Resplandores discretos champagne y salvia
+    const topGlow = ctx.createRadialGradient(220, 200, 10, 220, 200, 420);
+    topGlow.addColorStop(0, 'rgba(214, 190, 146, 0.22)');
+    topGlow.addColorStop(1, 'rgba(214, 190, 146, 0)');
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    const bottomGlow = ctx.createRadialGradient(860, 1120, 10, 860, 1120, 440);
+    bottomGlow.addColorStop(0, 'rgba(165, 179, 166, 0.18)');
+    bottomGlow.addColorStop(1, 'rgba(165, 179, 166, 0)');
+    ctx.fillStyle = bottomGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Tarjeta principal de papel con sombra suave
+    ctx.save();
+    ctx.shadowColor = 'rgba(82, 65, 42, 0.14)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 20;
+    drawRoundedRect(ctx, 96, 120, 888, 1110, 48);
+    const cardGrad = ctx.createLinearGradient(0, 120, 0, 1230);
+    cardGrad.addColorStop(0, '#FFFEFB');
+    cardGrad.addColorStop(1, '#FAF4E9');
+    ctx.fillStyle = cardGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Borde exterior sutil y doble línea interior champagne
+    drawRoundedRect(ctx, 96, 120, 888, 1110, 48);
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, 124, 148, 832, 1054, 34);
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.20)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Estrella champagne superior
+    const starX = width / 2;
+    const starY = 278;
+    const starOuter = 24;
+    const starInner = 6;
+    ctx.beginPath();
+    ctx.moveTo(starX, starY - starOuter);
+    ctx.lineTo(starX + starInner, starY - starInner);
+    ctx.lineTo(starX + starOuter, starY);
+    ctx.lineTo(starX + starInner, starY + starInner);
+    ctx.lineTo(starX, starY + starOuter);
+    ctx.lineTo(starX - starInner, starY + starInner);
+    ctx.lineTo(starX - starOuter, starY);
+    ctx.lineTo(starX - starInner, starY - starInner);
+    ctx.closePath();
+    ctx.strokeStyle = '#B89558';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Etiqueta superior "PARA TI, HOY"
+    ctx.fillStyle = '#768777';
+    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const eyebrow = 'P A R A   T I ,   H O Y';
+    ctx.fillText(eyebrow, width / 2, 348);
+
+    // Texto principal de la notita centrado
+    const fontSize = noteText.length > 62 ? 54 : 60;
+    const lineHeight = Math.round(fontSize * 1.44);
+    ctx.font = `500 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillStyle = '#2F2A26';
+
+    const lines = wrapCanvasText(ctx, noteText, 710);
+    const totalTextHeight = lines.length * lineHeight;
+    let textY = 635 - totalTextHeight / 2 + lineHeight / 2;
+
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], width / 2, textY);
+      textY += lineHeight;
+    }
+
+    // Ornamento dorado inferior
+    const flourishY = Math.max(845, textY + 34);
+    ctx.strokeStyle = '#D6BE92';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - 58, flourishY);
+    ctx.lineTo(width / 2 - 12, flourishY);
+    ctx.moveTo(width / 2 + 12, flourishY);
+    ctx.lineTo(width / 2 + 58, flourishY);
+    ctx.stroke();
+
+    // Firma L.C.
+    ctx.fillStyle = '#8F6F3B';
+    ctx.font = '400 78px "Sacramento", "Cormorant Garamond", cursive';
+    ctx.fillText('L.C.', width / 2, flourishY + 84);
+
+    // Pie de tarjeta con fecha
+    ctx.fillStyle = '#7B7269';
+    ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Un pequeño detalle, un gran mensaje  ·  10 de diciembre de 2026', width / 2, 1132);
+
+    // Descargar PNG
+    const triggerDownload = function (href) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = 'mi-notita-10-diciembre.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 4000);
+      }, 'image/png');
+    } else {
+      triggerDownload(canvas.toDataURL('image/png'));
+    }
+
+    saveNoteBtn.classList.add('is-saved');
+    if (saveNoteLabel) saveNoteLabel.textContent = '¡Notita guardada!';
+    window.setTimeout(function () {
+      saveNoteBtn.classList.remove('is-saved');
+      if (saveNoteLabel) saveNoteLabel.textContent = 'Guardar mi notita';
+    }, 2400);
+  }
+
+  if (saveNoteBtn) {
+    saveNoteBtn.addEventListener('click', downloadNoteAsImage);
+  }
+
+  /* ========================================================================
+     10. INICIALIZACIÓN
      ======================================================================== */
   initAmbientMotes();
 })();
