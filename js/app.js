@@ -424,6 +424,71 @@
     return lines;
   }
 
+  function drawBotanicalSprig(ctx, x, y, scale, rotationRad, flipX) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotationRad);
+    ctx.scale(flipX ? -scale : scale, scale);
+
+    // Tallo fino en tono salvia
+    ctx.strokeStyle = 'rgba(118, 135, 119, 0.36)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(28, -42, 68, -74, 118, -108);
+    ctx.stroke();
+
+    // Hojas delicadas alternadas
+    const leaves = [
+      { cx: 24, cy: -24, rx: 14, ry: 6, angle: -0.95, fill: 'rgba(165, 179, 166, 0.22)' },
+      { cx: 40, cy: -34, rx: 15, ry: 6.5, angle: -0.15, fill: 'rgba(214, 190, 146, 0.22)' },
+      { cx: 56, cy: -58, rx: 16, ry: 6.5, angle: -1.05, fill: 'rgba(165, 179, 166, 0.24)' },
+      { cx: 76, cy: -66, rx: 15, ry: 6, angle: -0.2, fill: 'rgba(165, 179, 166, 0.20)' },
+      { cx: 92, cy: -88, rx: 13, ry: 5.5, angle: -1.0, fill: 'rgba(214, 190, 146, 0.24)' },
+      { cx: 114, cy: -104, rx: 14, ry: 5.5, angle: -0.62, fill: 'rgba(165, 179, 166, 0.26)' }
+    ];
+
+    for (let i = 0; i < leaves.length; i++) {
+      const leaf = leaves[i];
+      ctx.save();
+      ctx.translate(leaf.cx, leaf.cy);
+      ctx.rotate(leaf.angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, leaf.rx, leaf.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = leaf.fill;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(118, 135, 119, 0.34)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawFourPointStar(ctx, cx, cy, outerR, innerR, strokeStyle, fillStyle, lineWidth) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    ctx.lineTo(cx + innerR, cy - innerR);
+    ctx.lineTo(cx + outerR, cy);
+    ctx.lineTo(cx + innerR, cy + innerR);
+    ctx.lineTo(cx, cy + outerR);
+    ctx.lineTo(cx - innerR, cy + innerR);
+    ctx.lineTo(cx - outerR, cy);
+    ctx.lineTo(cx - innerR, cy - innerR);
+    ctx.closePath();
+    if (fillStyle) {
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+    }
+    if (strokeStyle) {
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth || 2;
+      ctx.stroke();
+    }
+  }
+
   function downloadNoteAsImage() {
     if (!saveNoteBtn) return;
 
@@ -439,115 +504,127 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Fondo marfil cálido con gradiente suave
+    // 1. Fondo editorial cálido con matices crema, champagne y salvia
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, '#FAF7F2');
-    bgGrad.addColorStop(0.55, '#F5EFE5');
-    bgGrad.addColorStop(1, '#EFE5D6');
+    bgGrad.addColorStop(0, '#F7F1E7');
+    bgGrad.addColorStop(0.5, '#F2E9DA');
+    bgGrad.addColorStop(1, '#E9DFCE');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Resplandores discretos champagne y salvia
-    const topGlow = ctx.createRadialGradient(220, 200, 10, 220, 200, 420);
-    topGlow.addColorStop(0, 'rgba(214, 190, 146, 0.22)');
+    const topGlow = ctx.createRadialGradient(180, 180, 20, 180, 180, 520);
+    topGlow.addColorStop(0, 'rgba(214, 190, 146, 0.32)');
     topGlow.addColorStop(1, 'rgba(214, 190, 146, 0)');
     ctx.fillStyle = topGlow;
     ctx.fillRect(0, 0, width, height);
 
-    const bottomGlow = ctx.createRadialGradient(860, 1120, 10, 860, 1120, 440);
-    bottomGlow.addColorStop(0, 'rgba(165, 179, 166, 0.18)');
-    bottomGlow.addColorStop(1, 'rgba(165, 179, 166, 0)');
+    const bottomGlow = ctx.createRadialGradient(900, 1180, 20, 900, 1180, 520);
+    bottomGlow.addColorStop(0, 'rgba(152, 166, 153, 0.28)');
+    bottomGlow.addColorStop(1, 'rgba(152, 166, 153, 0)');
     ctx.fillStyle = bottomGlow;
     ctx.fillRect(0, 0, width, height);
 
-    // Tarjeta principal de papel con sombra suave
+    // 2. Tarjeta principal con sombra suave y lóbulos sutiles tipo nube
     ctx.save();
-    ctx.shadowColor = 'rgba(82, 65, 42, 0.14)';
-    ctx.shadowBlur = 46;
-    ctx.shadowOffsetY = 20;
-    drawRoundedRect(ctx, 96, 120, 888, 1110, 48);
-    const cardGrad = ctx.createLinearGradient(0, 120, 0, 1230);
+    ctx.shadowColor = 'rgba(76, 58, 36, 0.16)';
+    ctx.shadowBlur = 54;
+    ctx.shadowOffsetY = 24;
+    drawRoundedRect(ctx, 88, 108, 904, 1134, 56);
+    const cardGrad = ctx.createLinearGradient(0, 108, 0, 1242);
     cardGrad.addColorStop(0, '#FFFEFB');
-    cardGrad.addColorStop(1, '#FAF4E9');
+    cardGrad.addColorStop(0.55, '#FCF8F0');
+    cardGrad.addColorStop(1, '#F8F0E2');
     ctx.fillStyle = cardGrad;
     ctx.fill();
     ctx.restore();
 
-    // Borde exterior sutil y doble línea interior champagne
-    drawRoundedRect(ctx, 96, 120, 888, 1110, 48);
-    ctx.strokeStyle = 'rgba(184, 149, 88, 0.28)';
-    ctx.lineWidth = 2;
+    // Resplandor cálido interior detrás del mensaje
+    const innerGlow = ctx.createRadialGradient(width / 2, 620, 40, width / 2, 620, 420);
+    innerGlow.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+    innerGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = innerGlow;
+    ctx.fillRect(88, 108, 904, 1134);
+
+    // Doble marco editorial champagne
+    drawRoundedRect(ctx, 88, 108, 904, 1134, 56);
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.34)';
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    drawRoundedRect(ctx, 124, 148, 832, 1054, 34);
-    ctx.strokeStyle = 'rgba(184, 149, 88, 0.20)';
+    drawRoundedRect(ctx, 116, 136, 848, 1078, 40);
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.22)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Estrella champagne superior
-    const starX = width / 2;
-    const starY = 278;
-    const starOuter = 24;
-    const starInner = 6;
-    ctx.beginPath();
-    ctx.moveTo(starX, starY - starOuter);
-    ctx.lineTo(starX + starInner, starY - starInner);
-    ctx.lineTo(starX + starOuter, starY);
-    ctx.lineTo(starX + starInner, starY + starInner);
-    ctx.lineTo(starX, starY + starOuter);
-    ctx.lineTo(starX - starInner, starY + starInner);
-    ctx.lineTo(starX - starOuter, starY);
-    ctx.lineTo(starX - starInner, starY - starInner);
-    ctx.closePath();
-    ctx.strokeStyle = '#B89558';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
+    // 3. Ramitas botánicas delicadas en esquinas opuestas y destellos dorados
+    drawBotanicalSprig(ctx, 144, 286, 1.15, 0.18, false);
+    drawBotanicalSprig(ctx, 936, 1068, 1.15, 0.18 + Math.PI, false);
 
-    // Etiqueta superior "PARA TI, HOY"
-    ctx.fillStyle = '#768777';
-    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    drawFourPointStar(ctx, 868, 224, 10, 2.5, 'rgba(184, 149, 88, 0.45)', 'rgba(214, 190, 146, 0.35)', 1.2);
+    drawFourPointStar(ctx, 212, 1110, 9, 2.2, 'rgba(184, 149, 88, 0.40)', 'rgba(214, 190, 146, 0.30)', 1.2);
+
+    // 4. Encabezado editorial
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const eyebrow = 'P A R A   T I ,   H O Y';
-    ctx.fillText(eyebrow, width / 2, 348);
 
-    // Texto principal de la notita centrado
-    const fontSize = noteText.length > 62 ? 54 : 60;
-    const lineHeight = Math.round(fontSize * 1.44);
+    ctx.fillStyle = '#8E8479';
+    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('U N   P E Q U E Ñ O   D E T A L L E ,   U N   G R A N   M E N S A J E', width / 2, 218);
+
+    // Estrella central con líneas laterales finas
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - 120, 294);
+    ctx.lineTo(width / 2 - 36, 294);
+    ctx.moveTo(width / 2 + 36, 294);
+    ctx.lineTo(width / 2 + 120, 294);
+    ctx.stroke();
+
+    drawFourPointStar(ctx, width / 2, 294, 22, 5.5, '#B89558', 'rgba(214, 190, 146, 0.25)', 2.2);
+
+    ctx.fillStyle = '#768777';
+    ctx.font = 'italic 500 34px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Para ti, hoy', width / 2, 366);
+
+    // 5. Mensaje principal centrado con excelente jerarquía
+    const fontSize = noteText.length > 62 ? 56 : 64;
+    const lineHeight = Math.round(fontSize * 1.42);
     ctx.font = `500 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
     ctx.fillStyle = '#2F2A26';
 
-    const lines = wrapCanvasText(ctx, noteText, 710);
+    const lines = wrapCanvasText(ctx, noteText, 700);
     const totalTextHeight = lines.length * lineHeight;
-    let textY = 635 - totalTextHeight / 2 + lineHeight / 2;
+    let textY = 640 - totalTextHeight / 2 + lineHeight / 2;
 
     for (let i = 0; i < lines.length; i++) {
       ctx.fillText(lines[i], width / 2, textY);
       textY += lineHeight;
     }
 
-    // Ornamento dorado inferior
-    const flourishY = Math.max(845, textY + 34);
-    ctx.strokeStyle = '#D6BE92';
-    ctx.lineWidth = 2;
+    // 6. Ornamento inferior continuo con rombo central y firma L.C.
+    const flourishY = Math.max(858, textY + 42);
+    ctx.strokeStyle = 'rgba(184, 149, 88, 0.48)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(width / 2 - 58, flourishY);
-    ctx.lineTo(width / 2 - 12, flourishY);
-    ctx.moveTo(width / 2 + 12, flourishY);
-    ctx.lineTo(width / 2 + 58, flourishY);
+    ctx.moveTo(width / 2 - 110, flourishY);
+    ctx.lineTo(width / 2 - 18, flourishY);
+    ctx.moveTo(width / 2 + 18, flourishY);
+    ctx.lineTo(width / 2 + 110, flourishY);
     ctx.stroke();
 
-    // Firma L.C.
-    ctx.fillStyle = '#8F6F3B';
-    ctx.font = '400 78px "Sacramento", "Cormorant Garamond", cursive';
-    ctx.fillText('L.C.', width / 2, flourishY + 84);
+    drawFourPointStar(ctx, width / 2, flourishY, 8, 2.2, '#B89558', '#D6BE92', 1.4);
 
-    // Pie de tarjeta con fecha
+    ctx.fillStyle = '#8F6F3B';
+    ctx.font = '400 84px "Sacramento", "Cormorant Garamond", cursive';
+    ctx.fillText('L.C.', width / 2, flourishY + 86);
+
+    // 7. Pie de tarjeta
     ctx.fillStyle = '#7B7269';
     ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Un pequeño detalle, un gran mensaje  ·  10 de diciembre de 2026', width / 2, 1132);
+    ctx.fillText('Guarda estas palabras contigo  ·  10 de diciembre de 2026', width / 2, 1142);
 
-    // Descargar PNG de forma síncrona dentro del clic (compatible con iOS y Android)
+    // 8. Descarga síncrona dentro del clic (compatible con iOS y Android)
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.href = dataUrl;
