@@ -894,6 +894,15 @@ body.is-locked {
   background: var(--gold-soft);
 }
 
+.cloud-note__signature {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-script);
+  font-size: 1.85rem;
+  line-height: 1;
+  color: var(--gold-deep);
+  letter-spacing: 0.03em;
+}
+
 .note-revealed__caption {
   margin: 1.75rem 0 0;
   font-family: var(--font-serif);
@@ -947,20 +956,28 @@ body.is-locked {
   align-items: flex-end;
 }
 
-.closing-signature__initials {
+.closing-signature__label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.closing-signature__name {
   font-family: var(--font-script);
-  font-size: clamp(2.5rem, 6vw, 3.1rem);
-  line-height: 1;
+  font-size: clamp(2.25rem, 5.5vw, 2.85rem);
+  line-height: 1.08;
   color: var(--gold-deep);
-  letter-spacing: 0.03em;
-  transform: rotate(-3deg);
+  letter-spacing: 0.02em;
+  transform: rotate(-2deg);
 }
 
 .closing-signature__line {
   display: block;
-  width: 4.5rem;
+  width: 8.5rem;
   height: 1px;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
   background: linear-gradient(90deg, transparent, var(--gold-champagne));
 }
 
