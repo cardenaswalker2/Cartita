@@ -699,6 +699,14 @@ body.is-locked {
 .envelope-wrapper {
   margin-bottom: 1.6rem;
   perspective: 900px;
+  cursor: pointer;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-wrapper:focus-visible {
+  outline: 2px solid var(--gold-champagne);
+  outline-offset: 6px;
 }
 
 .envelope {

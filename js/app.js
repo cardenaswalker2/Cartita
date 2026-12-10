@@ -382,6 +382,18 @@
     });
   }
 
+  if (envelopeVisual) {
+    envelopeVisual.addEventListener('click', function () {
+      showRevealedNote(true);
+    });
+    envelopeVisual.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        showRevealedNote(true);
+      }
+    });
+  }
+
   // Si la persona ya abrió su notita durante esta visita, conservarla revelada
   if (safeStorageGet(STORAGE_KEYS.noteOpened) === 'true') {
     showRevealedNote(false);
